@@ -1,4 +1,4 @@
-import type { FinIntegrityClient, EventType, SubscriptionInput } from "@fin-integrity/node";
+import type { AngelaClient, EventType, SubscriptionInput } from "@useangela/node";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Minimal structural types so we don't depend on @types/express.
@@ -88,7 +88,7 @@ const INTERVALS = new Set(["day", "week", "month", "year"]);
  * verification works: `app.post("/webhooks/stripe", express.raw({ type: "application/json" }), handler)`.
  */
 export function stripeWebhookHandler(
-  fi: FinIntegrityClient,
+  fi: AngelaClient,
   opts: {
     stripe: any;
     secret: string;
@@ -131,14 +131,14 @@ function resolveEnvironment(
 }
 
 /** Middleware that flushes queued events after each response finishes. */
-export function flushOnResponse(fi: FinIntegrityClient) {
+export function flushOnResponse(fi: AngelaClient) {
   return (_req: ReqLike, res: ResLike, next: Next): void => {
     res.on("finish", () => void fi.flush());
     next();
   };
 }
 
-function captureStripeWebhook(fi: FinIntegrityClient, event: any, environment?: string): void {
+function captureStripeWebhook(fi: AngelaClient, event: any, environment?: string): void {
   const obj = event?.data?.object;
   if (!obj || typeof obj !== "object") return;
   const kind: string = obj.object;
@@ -193,7 +193,7 @@ function captureStripeWebhook(fi: FinIntegrityClient, event: any, environment?: 
  * arrive in. Not money movement; it's what lets reconciliation notice a billing
  * period that produced no charge at all.
  */
-function captureSubscription(fi: FinIntegrityClient, event: any, obj: any, environment?: string): void {
+function captureSubscription(fi: AngelaClient, event: any, obj: any, environment?: string): void {
   const status = SUBSCRIPTION_STATUS[String(obj.status)];
   if (!status) return; // see SUBSCRIPTION_STATUS — unmapped statuses expect no charge
 
@@ -224,7 +224,7 @@ function captureSubscription(fi: FinIntegrityClient, event: any, obj: any, envir
  * is what lets the engine pair the charge to its billing period; without it every
  * renewal looks unpaid.
  */
-function captureInvoice(fi: FinIntegrityClient, event: any, obj: any, environment?: string): void {
+function captureInvoice(fi: AngelaClient, event: any, obj: any, environment?: string): void {
   // Stripe moved this under `parent` in 2025-04-30; read both.
   const subscription = obj.subscription ?? obj.parent?.subscription_details?.subscription;
   if (!subscription) return; // a one-off invoice isn't a subscription charge

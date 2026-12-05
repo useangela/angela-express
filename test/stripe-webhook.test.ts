@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
-import { FinIntegrityClient } from "@fin-integrity/node";
-import type { EventEnvelope, Transport } from "@fin-integrity/node";
+import { AngelaClient } from "@useangela/node";
+import type { EventEnvelope, Transport } from "@useangela/node";
 import { stripeWebhookHandler, flushOnResponse } from "../src/index.js";
 
 // Each client registers process listeners; keep the suite's output clean.
@@ -53,7 +53,7 @@ async function deliver(
   opts: { onError?: (e: unknown) => void; environment?: string | ((e: any) => string | undefined) } = {},
 ) {
   const t = new Capture();
-  const fi = new FinIntegrityClient({ transport: t, ...(opts.onError ? { onError: opts.onError } : {}) });
+  const fi = new AngelaClient({ transport: t, ...(opts.onError ? { onError: opts.onError } : {}) });
   const res = mkRes();
   stripeWebhookHandler(fi, {
     stripe: stripeOk(event) as any,
@@ -88,7 +88,7 @@ const subscription = (over: any = {}) => ({
 describe("stripeWebhookHandler", () => {
   it("rejects a bad signature with 400 and captures nothing", async () => {
     const t = new Capture();
-    const fi = new FinIntegrityClient({ transport: t });
+    const fi = new AngelaClient({ transport: t });
     const res = mkRes();
     stripeWebhookHandler(fi, { stripe: stripeBadSig() as any, secret: "whsec_test" })(req, res);
     await fi.flush();
@@ -340,7 +340,7 @@ describe("subscriptions", () => {
   // charge isn't tagged, every renewal looks unpaid and each one raises a false incident.
   it("pairs the subscription with its renewal charge via subscription_id", async () => {
     const t = new Capture();
-    const fi = new FinIntegrityClient({ transport: t });
+    const fi = new AngelaClient({ transport: t });
     const handle = (event: any) =>
       stripeWebhookHandler(fi, { stripe: stripeOk(event) as any, secret: "s" })(req, mkRes());
 
@@ -364,7 +364,7 @@ describe("subscriptions", () => {
 describe("flushOnResponse", () => {
   it("registers a finish handler that flushes queued events", async () => {
     const t = new Capture();
-    const fi = new FinIntegrityClient({ transport: t });
+    const fi = new AngelaClient({ transport: t });
     const res = mkRes();
     const next = vi.fn();
 
@@ -392,7 +392,7 @@ describe("statuses the server's enum will actually accept", () => {
 
   async function send(object: any): Promise<EventEnvelope[]> {
     const t = new Capture();
-    const fi = new FinIntegrityClient({ transport: t, batch: { maxSize: 99 } });
+    const fi = new AngelaClient({ transport: t, batch: { maxSize: 99 } });
     const handler = stripeWebhookHandler(fi, {
       stripe: stripeOk({ id: "evt_1", data: { object } }),
       secret: "whsec_x",

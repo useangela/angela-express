@@ -1,9 +1,9 @@
 {
-  "name": "@fin-integrity/express",
+  "name": "@useangela/express",
   "version": "0.1.0",
-  "description": "Express adapter for fin-integrity — capture Stripe webhooks and flush events per response.",
+  "description": "Express adapter for angela — capture Stripe webhooks and flush events per response.",
   "keywords": [
-    "fin-integrity",
+    "angela",
     "reconciliation",
     "express",
     "stripe",
@@ -11,14 +11,14 @@
     "payments"
   ],
   "license": "MIT",
-  "author": "fin-integrity",
+  "author": "angela",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/HatemSaadallah/fin-integrity-express.git"
+    "url": "git+https://github.com/useangela/angela-express.git"
   },
-  "homepage": "https://github.com/HatemSaadallah/fin-integrity-express#readme",
+  "homepage": "https://github.com/useangela/angela-express#readme",
   "bugs": {
-    "url": "https://github.com/HatemSaadallah/fin-integrity-express/issues"
+    "url": "https://github.com/useangela/angela-express/issues"
   },
   "type": "module",
   "main": "./dist/index.cjs",
@@ -45,7 +45,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@fin-integrity/node": "^0.1.0"
+    "@useangela/node": "^0.2.0"
   },
   "peerDependencies": {
     "express": ">=4",

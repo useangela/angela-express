@@ -1,11 +1,11 @@
-# @fin-integrity/express
+# @useangela/express
 
-Express adapter for [**fin-integrity**](https://github.com/HatemSaadallah/fin-integrity-node) — _reconciliation-as-you-code_. Capture incoming **Stripe webhooks** (signature-verified) and flush events per response, on top of the core [`@fin-integrity/node`](https://github.com/HatemSaadallah/fin-integrity-node) client.
+Express adapter for [**angela**](https://github.com/useangela/angela-node) — _reconciliation-as-you-code_. Capture incoming **Stripe webhooks** (signature-verified) and flush events per response, on top of the core [`@useangela/node`](https://github.com/useangela/angela-node) client.
 
 ## Install
 
 ```bash
-npm install @fin-integrity/node @fin-integrity/express stripe
+npm install @useangela/node @useangela/express stripe
 ```
 
 ## Usage
@@ -13,10 +13,10 @@ npm install @fin-integrity/node @fin-integrity/express stripe
 ```ts
 import express from "express";
 import Stripe from "stripe";
-import { init } from "@fin-integrity/node";
-import { stripeWebhookHandler, flushOnResponse } from "@fin-integrity/express";
+import { init } from "@useangela/node";
+import { stripeWebhookHandler, flushOnResponse } from "@useangela/express";
 
-const fi = init({ apiKey: process.env.FIN_INTEGRITY_KEY! });
+const fi = init({ apiKey: process.env.ANGELA_KEY! });
 const stripe = new Stripe(process.env.STRIPE_KEY!);
 const app = express();
 
@@ -35,9 +35,9 @@ Set `metadata.reference` on your Stripe objects to control the reconciliation ke
 
 ## API
 
-- **`stripeWebhookHandler(fi, { stripe, secret })`** → an Express handler that verifies the Stripe signature and captures the event's payment/refund as a fin-integrity processor event. Fail-open: a capture error never breaks the webhook ack.
+- **`stripeWebhookHandler(fi, { stripe, secret })`** → an Express handler that verifies the Stripe signature and captures the event's payment/refund as a angela processor event. Fail-open: a capture error never breaks the webhook ack.
 - **`flushOnResponse(fi)`** → middleware that calls `fi.flush()` when each response finishes.
 
 ## License
 
-[MIT](./LICENSE) © fin-integrity
+[MIT](./LICENSE) © angela
